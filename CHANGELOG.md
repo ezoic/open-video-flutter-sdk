@@ -1,3 +1,9 @@
+## 0.1.1
+
+* Use native Open Video 0.1.1 on iOS and Android.
+* Bundle the Flutter wrapper privacy manifest on iOS.
+* Add CI builds, private GitHub releases, and installation instructions.
+
 ## 0.1.0
 
 * First release. Hosts the native Open Video players (iOS `OpenVideo` 0.1.0, Android `com.ezoic.openvideo:openvideo` 0.1.0).
