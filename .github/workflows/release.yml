@@ -1,0 +1,119 @@
+name: Release
+
+# Tag vX.Y.Z -> check pubspec.yaml and the podspec match -> analyze + test ->
+# GitHub Release. Apps install the plugin as a pub git dependency on the tag, so
+# the release carries no artifact and nothing goes to a public registry.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  # A repository writer may use this only to rerun an existing, matching release tag.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example, v0.1.1)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - name: Validate selected tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z]+([.][0-9A-Za-z]+)*)?$ ]]; then
+            echo "::error::Invalid release tag: $RELEASE_TAG"
+            exit 1
+          fi
+
+      - name: Check out selected tag
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - name: Check tag against plugin version
+        run: |
+          set -euo pipefail
+          semver='^[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z]+([.][0-9A-Za-z]+)*)?$'
+          # read_one FILE SED_EXPR: the file must declare exactly one valid version;
+          # sets $found (no subshell, so ::error:: lines reach the log).
+          read_one() {
+            local file="$1" expr="$2" line values=()
+            found=""
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Missing $file"
+              return 1
+            fi
+            while IFS= read -r line; do values+=("$line"); done < <(sed -nE "$expr" "$file")
+            if [[ ${#values[@]} -ne 1 ]]; then
+              echo "::error::Expected exactly one version in $file; found ${#values[@]}"
+              return 1
+            fi
+            if [[ ! "${values[0]}" =~ $semver ]]; then
+              echo "::error::$file version is not X.Y.Z[-pre]: ${values[0]}"
+              return 1
+            fi
+            found="${values[0]}"
+          }
+          read_one pubspec.yaml "s/^version:[[:space:]]*['\"]?([^'\"[:space:]#]+)['\"]?[[:space:]]*(#.*)?\$/\\1/p"
+          pubspec="$found"
+          read_one ios/open_video_flutter_sdk.podspec "s/^[[:space:]]*s[.]version[[:space:]]*=[[:space:]]*'([^']+)'[[:space:]]*\$/\\1/p"
+          podspec="$found"
+          fail=0
+          if [[ "$RELEASE_TAG" != "v$pubspec" ]]; then
+            echo "::error::Tag $RELEASE_TAG does not match pubspec.yaml version $pubspec"
+            fail=1
+          fi
+          if [[ "$RELEASE_TAG" != "v$podspec" ]]; then
+            echo "::error::Tag $RELEASE_TAG does not match ios/open_video_flutter_sdk.podspec version $podspec"
+            fail=1
+          fi
+          exit "$fail"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Analyze and test plugin
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if view_output="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>&1)"; then
+            echo "Release $RELEASE_TAG already exists; nothing to upload (source release)."
+            exit 0
+          fi
+          if [[ "$view_output" != *"release not found"* ]]; then
+            printf 'Release view failed: %s\n' "$view_output" >&2
+            exit 1
+          fi
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "$RELEASE_TAG" --prerelease
+          else
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "$RELEASE_TAG"
+          fi

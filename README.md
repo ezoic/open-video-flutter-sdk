@@ -16,16 +16,16 @@ dependencies:
   open_video_flutter_sdk:
     git:
       url: git@github.com:ezoic/open-video-flutter-sdk.git
-      ref: v0.1.0
+      ref: v0.1.1
 ```
 
 iOS `Podfile`, inside `target 'Runner'`:
 
 ```ruby
-pod 'OpenVideo', :git => 'git@github.com:ezoic/open-video-swift-sdk.git', :tag => 'v0.1.0'
+pod 'OpenVideo', :git => 'git@github.com:ezoic/open-video-swift-sdk.git', :tag => 'v0.1.1'
 ```
 
-Android `settings.gradle.kts`:
+Android `settings.gradle.kts` (Gradle builds the Kotlin core from the plain `0.1.1` tag):
 
 ```kotlin
 sourceControl {
@@ -54,3 +54,10 @@ The player stays black until `configure` finishes.
 ## Example
 
 `example/` plays the `hackasaur.us` test video. Run with `flutter run`; add `--dart-define=PLAY=playlist` for the playlist.
+
+## Run on a device
+
+- Android: enable USB debugging, then in `example/` run `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-debug.apk` (or `adb install -r app-debug.apk` from the `flutter-example-android-debug` artifact of a passing CI run).
+- iPhone: needs Ezoic Apple developer team signing for `com.ezoic.openVideoFlutterSdkExample`; pick the team in `example/ios/Runner.xcworkspace`, then `flutter run -d <device-id>`.
+
+Details, Simulator/emulator steps and the release process: `RELEASING.md`.
