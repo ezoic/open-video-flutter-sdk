@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+      - name: Prepare Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Configure core read access
+        env:
+          CORE_DEPLOY_KEY: ${{ secrets.OV_KOTLIN_DEPLOY_KEY }}
+        run: |
+          umask 077
+          test -n "$CORE_DEPLOY_KEY" || { echo "::error::Missing OV_KOTLIN_DEPLOY_KEY"; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$CORE_DEPLOY_KEY" > "$HOME/.ssh/id_rsa"
+          chmod 600 "$HOME/.ssh/id_rsa"
+          # Pinned from https://api.github.com/meta on 2026-10-15.
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$HOME/.ssh/known_hosts"
+          cat > "$HOME/.ssh/config" <<'SSH'
+          Host github.com
+            IdentityFile ~/.ssh/id_rsa
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          SSH
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build Android example
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-example-android-debug
+          path: example/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+      - name: Remove core read key
+        if: always()
+        run: rm -f "$HOME/.ssh/id_rsa"
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+      - name: Configure core read access
+        env:
+          CORE_DEPLOY_KEY: ${{ secrets.OV_SWIFT_DEPLOY_KEY }}
+        run: |
+          umask 077
+          test -n "$CORE_DEPLOY_KEY" || { echo "::error::Missing OV_SWIFT_DEPLOY_KEY"; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$CORE_DEPLOY_KEY" > "$HOME/.ssh/id_rsa"
+          chmod 600 "$HOME/.ssh/id_rsa"
+          # Pinned from https://api.github.com/meta on 2026-10-15.
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$HOME/.ssh/known_hosts"
+          cat > "$HOME/.ssh/config" <<'SSH'
+          Host github.com
+            IdentityFile ~/.ssh/id_rsa
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          SSH
+      - name: Build iOS Simulator example
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build ios --simulator --debug --no-codesign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-example-ios-simulator
+          path: example/build/ios/iphonesimulator/Runner.app
+          if-no-files-found: error
+      - name: Remove core read key
+        if: always()
+        run: rm -f "$HOME/.ssh/id_rsa"

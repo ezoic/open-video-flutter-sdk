@@ -1,6 +1,6 @@
 name: open_video_flutter_sdk
 description: "Open Video player for Flutter apps."
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 homepage: https://github.com/ezoic/open-video-flutter-sdk
 

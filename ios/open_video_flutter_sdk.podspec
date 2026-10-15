@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'open_video_flutter_sdk'
-  s.version          = '0.1.0'
+  s.version          = '0.1.1'
   s.summary          = 'Open Video player for Flutter apps.'
   s.description      = <<-DESC
 Shows the shipped Open Video player. Ads and pixels stay in the native core.
@@ -15,7 +15,7 @@ Shows the shipped Open Video player. Ads and pixels stay in the native core.
   s.source           = { :path => '.' }
   s.source_files = 'open_video_flutter_sdk/Sources/open_video_flutter_sdk/**/*'
   s.dependency 'Flutter'
-  s.dependency 'OpenVideo', '~> 0.1.0'
+  s.dependency 'OpenVideo', '~> 0.1.1'
   s.static_framework = true
   s.platform = :ios, '15.0'
 
@@ -23,9 +23,6 @@ Shows the shipped Open Video player. Ads and pixels stay in the native core.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
   s.swift_version = '5.9'
 
-  # If your plugin requires a privacy manifest, for example if it uses any
-  # required reason APIs, update the PrivacyInfo.xcprivacy file to describe your
-  # plugin's privacy impact, and then uncomment this line. For more information,
-  # see https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
-  # s.resource_bundles = {'open_video_flutter_sdk_privacy' => ['open_video_flutter_sdk/Sources/open_video_flutter_sdk/PrivacyInfo.xcprivacy']}
+  # Native core analytics are declared in the core's own privacy bundle.
+  s.resource_bundles = {'open_video_flutter_sdk_privacy' => ['open_video_flutter_sdk/Sources/open_video_flutter_sdk/PrivacyInfo.xcprivacy']}
 end
