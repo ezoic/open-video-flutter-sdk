@@ -60,19 +60,22 @@ jobs:
             IdentitiesOnly yes
             StrictHostKeyChecking yes
           SSH
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
-      - name: Build Android example
-        working-directory: example
-        run: |
-          flutter pub get
-          flutter build apk --debug
+      - name: Build Android example with released SDK
+        env:
+          WRAPPER_READ_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/build_example.py released android --github-auth
       - uses: actions/upload-artifact@v4
         with:
           name: flutter-example-android-debug
           path: example/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+      - name: Analyze and test plugin
+        run: |
+          flutter pub get --no-example
+          flutter analyze --no-pub
+          flutter test --no-pub
+      - name: Build Android example with checkout SDK
+        run: python3 .github/scripts/build_example.py checkout android
       - name: Remove core read key
         if: always()
         run: rm -f "$HOME/.ssh/id_rsa"
@@ -106,16 +109,17 @@ jobs:
             IdentitiesOnly yes
             StrictHostKeyChecking yes
           SSH
-      - name: Build iOS Simulator example
-        working-directory: example
-        run: |
-          flutter pub get
-          flutter build ios --simulator --debug --no-codesign
+      - name: Build iOS Simulator example with released SDK
+        env:
+          WRAPPER_READ_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/build_example.py released ios --github-auth
       - uses: actions/upload-artifact@v4
         with:
           name: flutter-example-ios-simulator
           path: example/build/ios/iphonesimulator/Runner.app
           if-no-files-found: error
+      - name: Build iOS Simulator example with checkout SDK
+        run: python3 .github/scripts/build_example.py checkout ios
       - name: Remove core read key
         if: always()
         run: rm -f "$HOME/.ssh/id_rsa"

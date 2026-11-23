@@ -93,11 +93,22 @@ jobs:
           cache: true
 
       - name: Analyze and test plugin
+        env:
+          WRAPPER_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          test -n "${WRAPPER_READ_TOKEN:-}" || { echo "::error::Missing wrapper read token"; exit 1; }
+          echo "::add-mask::$WRAPPER_READ_TOKEN"
+          wrapper_auth="$(printf 'x-access-token:%s' "$WRAPPER_READ_TOKEN" | base64 | tr -d '\r\n')"
+          echo "::add-mask::$wrapper_auth"
+          echo "::add-mask::AUTHORIZATION: basic $wrapper_auth"
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0=http.https://github.com/ezoic/open-video-flutter-sdk.git.extraheader \
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $wrapper_auth" \
           flutter pub get
-          flutter analyze
-          flutter test
+          unset WRAPPER_READ_TOKEN wrapper_auth
+          flutter analyze --no-pub
+          flutter test --no-pub
 
       - name: Create GitHub release
         env:
