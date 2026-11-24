@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'open_video_flutter_sdk'
-  s.version          = '0.1.1'
+  s.version          = '0.1.2'
   s.summary          = 'Open Video player for Flutter apps.'
   s.description      = <<-DESC
 Shows the shipped Open Video player. Ads and pixels stay in the native core.
@@ -15,7 +15,7 @@ Shows the shipped Open Video player. Ads and pixels stay in the native core.
   s.source           = { :path => '.' }
   s.source_files = 'open_video_flutter_sdk/Sources/open_video_flutter_sdk/**/*'
   s.dependency 'Flutter'
-  s.dependency 'OpenVideo', '~> 0.1.1'
+  s.dependency 'OpenVideo', '~> 0.1.2'
   s.static_framework = true
   s.platform = :ios, '15.0'
 

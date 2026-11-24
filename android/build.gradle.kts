@@ -72,7 +72,7 @@ kotlin {
 }
 
 dependencies {
-    implementation("com.ezoic.openvideo:openvideo:0.1.1")
+    implementation("com.ezoic.openvideo:openvideo:0.1.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")

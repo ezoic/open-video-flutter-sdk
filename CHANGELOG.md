@@ -1,3 +1,7 @@
+## 0.1.2
+
+* Use native Open Video 0.1.2 on iOS and Android.
+
 ## 0.1.1
 
 * Use native Open Video 0.1.1 on iOS and Android.

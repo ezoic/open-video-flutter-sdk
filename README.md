@@ -16,7 +16,7 @@ dependencies:
   open_video_flutter_sdk:
     git:
       url: git@github.com:ezoic/open-video-flutter-sdk.git
-      ref: v0.1.1
+      ref: v0.1.2
 ```
 
 iOS: use CocoaPods with `platform :ios, '15.0'` and set the Runner deployment
@@ -25,7 +25,7 @@ Flutter's pod installation:
 
 ```ruby
 use_frameworks! :linkage => :static
-pod 'OpenVideo', :git => 'git@github.com:ezoic/open-video-swift-sdk.git', :tag => 'v0.1.1'
+pod 'OpenVideo', :git => 'git@github.com:ezoic/open-video-swift-sdk.git', :tag => 'v0.1.2'
 ```
 
 In the existing `post_install` loop, keep Flutter's build settings and set each
@@ -38,7 +38,7 @@ target.build_configurations.each do |config|
 end
 ```
 
-Android `settings.gradle.kts` (Gradle builds the Kotlin core from the plain `0.1.1` tag):
+Android `settings.gradle.kts` (Gradle builds the Kotlin core from the plain `0.1.2` tag):
 
 ```kotlin
 sourceControl {
