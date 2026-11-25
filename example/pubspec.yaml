@@ -21,7 +21,7 @@ dependencies:
   open_video_flutter_sdk:
     git:
       url: https://github.com/ezoic/open-video-flutter-sdk.git
-      ref: v0.1.1
+      ref: v0.1.2
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
