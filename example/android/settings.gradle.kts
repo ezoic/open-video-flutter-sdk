@@ -24,9 +24,3 @@ plugins {
 }
 
 include(":app")
-
-sourceControl {
-    gitRepository(uri("ssh://git@github.com/ezoic/open-video-kotlin-sdk.git")) {
-        producesModule("com.ezoic.openvideo:openvideo")
-    }
-}

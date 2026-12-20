@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'open_video_flutter_sdk'
-  s.version          = '0.1.2'
+  s.version          = '0.2.0'
   s.summary          = 'Open Video player for Flutter apps.'
   s.description      = <<-DESC
 Shows the shipped Open Video player. Ads and pixels stay in the native core.
@@ -13,9 +13,10 @@ Shows the shipped Open Video player. Ads and pixels stay in the native core.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Ezoic Inc' => 'support@ezoic.com' }
   s.source           = { :path => '.' }
-  s.source_files = 'open_video_flutter_sdk/Sources/open_video_flutter_sdk/**/*'
+  s.source_files = 'open_video_flutter_sdk/Sources/open_video_flutter_sdk/**/*.swift'
   s.dependency 'Flutter'
-  s.dependency 'OpenVideo', '~> 0.1.2'
+  s.dependency 'ezoic_flutter_sdk'
+  s.dependency 'GoogleAds-IMA-iOS-SDK', '>= 3.23', '< 3.28'
   s.static_framework = true
   s.platform = :ios, '15.0'
 
@@ -23,6 +24,8 @@ Shows the shipped Open Video player. Ads and pixels stay in the native core.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
   s.swift_version = '5.9'
 
-  # Native core analytics are declared in the core's own privacy bundle.
-  s.resource_bundles = {'open_video_flutter_sdk_privacy' => ['open_video_flutter_sdk/Sources/open_video_flutter_sdk/PrivacyInfo.xcprivacy']}
+  s.resource_bundles = {
+    'open_video_flutter_sdk_privacy' => ['open_video_flutter_sdk/Sources/open_video_flutter_sdk/PrivacyInfo.xcprivacy'],
+    'OpenVideo_Privacy' => ['open_video_flutter_sdk/Sources/open_video_flutter_sdk/NativeCore/Sources/OpenVideo/PrivacyInfo.xcprivacy']
+  }
 end

@@ -1,6 +1,8 @@
 import Flutter
 import UIKit
+#if canImport(OpenVideo)
 import OpenVideo
+#endif
 
 /// The event channel retains its handler strongly; registering the view itself would keep
 /// the view (and its playing player) alive forever. This proxy holds the view weakly.

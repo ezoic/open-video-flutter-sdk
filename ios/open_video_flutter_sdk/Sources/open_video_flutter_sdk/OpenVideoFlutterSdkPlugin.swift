@@ -1,6 +1,8 @@
 import Flutter
 import UIKit
+#if canImport(OpenVideo)
 import OpenVideo
+#endif
 
 public class OpenVideoFlutterSdkPlugin: NSObject, FlutterPlugin {
   private var isAttached = true

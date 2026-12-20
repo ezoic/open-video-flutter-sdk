@@ -39,6 +39,13 @@ def sdk_field(block, indent, name):
     return values[0].strip().strip("\"'")
 
 
+def release_pin_matches():
+    version = re.findall(r"^version:[ \t]+([^\s]+)[ \t]*$", (REPO / "pubspec.yaml").read_text(), re.M)
+    if len(version) != 1 or not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?", version[0]):
+        raise ValueError("Expected one SDK version in pubspec.yaml")
+    return sdk_field(sdk_block(EXAMPLE / "pubspec.yaml"), 6, "ref") == f"v{version[0]}"
+
+
 def package_root():
     packages = json.loads(PACKAGE_CONFIG.read_text())["packages"]
     roots = [item["rootUri"] for item in packages if item["name"] == PACKAGE]
@@ -75,6 +82,8 @@ def resolve_release(github_auth):
 
 
 def build_release(build_args, github_auth):
+    if not release_pin_matches():
+        raise ValueError("The example tag differs from the current SDK version")
     if OVERRIDE.exists() or OVERRIDE.is_symlink():
         raise ValueError("Remove the existing example override before building a release")
     original_lock = LOCKFILE.read_bytes()
@@ -130,17 +139,24 @@ def build_checkout(build_args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("released", "checkout"))
-    parser.add_argument("platform", choices=BUILD_ARGS)
+    parser.add_argument("mode", choices=("released-pin", "released", "checkout"))
+    parser.add_argument("platform", choices=BUILD_ARGS, nargs="?")
     parser.add_argument("--github-auth", action="store_true", help="Use the workflow's wrapper read token")
     args = parser.parse_args()
+    if args.mode == "released-pin":
+        if args.platform:
+            parser.error("released-pin does not take a platform")
+    elif not args.platform:
+        parser.error("a platform is required for builds")
     if args.github_auth and args.mode != "released":
         parser.error("--github-auth is only available for released builds")
     if not args.github_auth:
         os.environ.pop("WRAPPER_READ_TOKEN", None)
 
     try:
-        if args.mode == "released":
+        if args.mode == "released-pin":
+            print("true" if release_pin_matches() else "false")
+        elif args.mode == "released":
             build_release(BUILD_ARGS[args.platform], args.github_auth)
         else:
             build_checkout(BUILD_ARGS[args.platform])

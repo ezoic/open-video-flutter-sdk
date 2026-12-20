@@ -1,6 +1,8 @@
+import 'package:ezoic_flutter_sdk/ezoic_flutter_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:open_video_flutter_sdk/open_video_flutter_sdk.dart';
 
+const _domain = 'hackasaur.us';
 const _play = String.fromEnvironment('PLAY', defaultValue: 'video');
 
 void main() {
@@ -15,25 +17,44 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String _status = 'Connecting';
+  bool _ready = false;
   String _mode = _play == 'playlist' ? 'playlist' : 'video';
   Object? _error;
 
   @override
   void initState() {
     super.initState();
-    _connect();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _connect();
+    });
+  }
+
+  // An Ads failure must not stop the video.
+  Future<void> _setUpAds() async {
+    try {
+      await EzoicAds.initialize(
+        const EzoicConfiguration(domain: _domain, autoPresentConsent: false),
+      );
+      if (!mounted) return;
+      final consent = await EzoicAds.presentConsentIfRequired();
+      if (consent is Failed) {
+        debugPrint('Consent failed (${consent.code}): ${consent.message}');
+      } else {
+        debugPrint('consent $consent');
+      }
+    } catch (error) {
+      debugPrint('Ads setup failed $error');
+    }
   }
 
   Future<void> _connect() async {
+    await _setUpAds();
+    if (!mounted) return;
     try {
-      await OpenVideo.configure('hackasaur.us');
+      await OpenVideo.configure(_domain);
       if (!mounted) return;
-      setState(() {
-        _status = 'Ready';
-        _error = null;
-      });
-      debugPrint('configured hackasaur.us');
+      setState(() => _ready = true);
+      debugPrint('configured $_domain');
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error);
@@ -47,24 +68,33 @@ class _MyAppState extends State<MyApp> {
       home: Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
-          title: Text(_error == null ? _status : 'Could not connect'),
+          title: Text(
+            _error != null
+                ? 'Could not connect'
+                : (_ready ? 'Ready' : 'Connecting'),
+          ),
         ),
         body: Column(
           children: [
             Expanded(
-              child: OpenVideoPlayer(
-                key: ValueKey(_mode),
-                videoId: _mode == 'video' ? 'DdXGnZvrBZu' : null,
-                playlistId: _mode == 'playlist' ? '5tXyasXrAIp' : null,
-                onContentStarted: () => debugPrint('content-started'),
-                onFailed: (error) => debugPrint('failed $error'),
-                onPreviewLimit: (url) => debugPrint('preview-limit $url'),
-              ),
+              child: _ready
+                  ? OpenVideoPlayer(
+                      key: ValueKey(_mode),
+                      videoId: _mode == 'video' ? 'DdXGnZvrBZu' : null,
+                      playlistId: _mode == 'playlist' ? '5tXyasXrAIp' : null,
+                      onContentStarted: () => debugPrint('content-started'),
+                      onFailed: (error) => debugPrint('failed $error'),
+                      onPreviewLimit: (url) => debugPrint('preview-limit $url'),
+                    )
+                  : const SizedBox.expand(),
             ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text('$_error', style: const TextStyle(color: Colors.white)),
+                child: Text(
+                  '$_error',
+                  style: const TextStyle(color: Colors.white),
+                ),
               ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,

@@ -1,3 +1,9 @@
+## 0.2.0
+
+* Use Open Video 0.2.0 and Ezoic Ads 1.26.0 on iOS and Android.
+* Support both Swift Package Manager and CocoaPods on iOS, and Maven Central on Android.
+* Require Flutter 3.41 or later.
+
 ## 0.1.2
 
 * Use native Open Video 0.1.2 on iOS and Android.

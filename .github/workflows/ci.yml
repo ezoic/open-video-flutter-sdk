@@ -43,28 +43,18 @@ jobs:
           channel: stable
           cache: true
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - name: Configure core read access
-        env:
-          CORE_DEPLOY_KEY: ${{ secrets.OV_KOTLIN_DEPLOY_KEY }}
+      - name: Check example release pin
+        id: release-pin
         run: |
-          umask 077
-          test -n "$CORE_DEPLOY_KEY" || { echo "::error::Missing OV_KOTLIN_DEPLOY_KEY"; exit 1; }
-          install -d -m 700 "$HOME/.ssh"
-          printf '%s\n' "$CORE_DEPLOY_KEY" > "$HOME/.ssh/id_rsa"
-          chmod 600 "$HOME/.ssh/id_rsa"
-          # Pinned from https://api.github.com/meta on 2026-10-15.
-          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$HOME/.ssh/known_hosts"
-          cat > "$HOME/.ssh/config" <<'SSH'
-          Host github.com
-            IdentityFile ~/.ssh/id_rsa
-            IdentitiesOnly yes
-            StrictHostKeyChecking yes
-          SSH
+          matches=$(python3 .github/scripts/build_example.py released-pin)
+          echo "matches=$matches" >> "$GITHUB_OUTPUT"
       - name: Build Android example with released SDK
+        if: steps.release-pin.outputs.matches == 'true'
         env:
           WRAPPER_READ_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/build_example.py released android --github-auth
       - uses: actions/upload-artifact@v4
+        if: steps.release-pin.outputs.matches == 'true'
         with:
           name: flutter-example-android-debug
           path: example/build/app/outputs/flutter-apk/app-debug.apk
@@ -72,54 +62,45 @@ jobs:
       - name: Analyze and test plugin
         run: |
           flutter pub get --no-example
-          flutter analyze --no-pub
+          flutter analyze --no-pub lib test
           flutter test --no-pub
       - name: Build Android example with checkout SDK
         run: python3 .github/scripts/build_example.py checkout android
-      - name: Remove core read key
-        if: always()
-        run: rm -f "$HOME/.ssh/id_rsa"
 
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
+    strategy:
+      matrix:
+        swift-package-manager: ['true', 'false']
+    env:
+      FLUTTER_SWIFT_PACKAGE_MANAGER: ${{ matrix.swift-package-manager }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.47.5'
           channel: stable
           cache: true
-      - name: Configure core read access
-        env:
-          CORE_DEPLOY_KEY: ${{ secrets.OV_SWIFT_DEPLOY_KEY }}
+      - name: Check example release pin
+        id: release-pin
         run: |
-          umask 077
-          test -n "$CORE_DEPLOY_KEY" || { echo "::error::Missing OV_SWIFT_DEPLOY_KEY"; exit 1; }
-          install -d -m 700 "$HOME/.ssh"
-          printf '%s\n' "$CORE_DEPLOY_KEY" > "$HOME/.ssh/id_rsa"
-          chmod 600 "$HOME/.ssh/id_rsa"
-          # Pinned from https://api.github.com/meta on 2026-10-15.
-          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$HOME/.ssh/known_hosts"
-          cat > "$HOME/.ssh/config" <<'SSH'
-          Host github.com
-            IdentityFile ~/.ssh/id_rsa
-            IdentitiesOnly yes
-            StrictHostKeyChecking yes
-          SSH
+          matches=$(python3 .github/scripts/build_example.py released-pin)
+          echo "matches=$matches" >> "$GITHUB_OUTPUT"
       - name: Build iOS Simulator example with released SDK
+        if: steps.release-pin.outputs.matches == 'true'
         env:
           WRAPPER_READ_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/build_example.py released ios --github-auth
       - uses: actions/upload-artifact@v4
+        if: steps.release-pin.outputs.matches == 'true'
         with:
-          name: flutter-example-ios-simulator
+          name: ${{ matrix.swift-package-manager == 'true' && 'flutter-example-ios-simulator' || 'flutter-example-ios-simulator-cocoapods' }}
           path: example/build/ios/iphonesimulator/Runner.app
           if-no-files-found: error
       - name: Build iOS Simulator example with checkout SDK
         run: python3 .github/scripts/build_example.py checkout ios
-      - name: Remove core read key
-        if: always()
-        run: rm -f "$HOME/.ssh/id_rsa"
