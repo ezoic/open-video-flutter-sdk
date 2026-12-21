@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'open_video_flutter_sdk'
-  s.version          = '0.2.0'
+  s.version          = '0.2.1'
   s.summary          = 'Open Video player for Flutter apps.'
   s.description      = <<-DESC
 Shows the shipped Open Video player. Ads and pixels stay in the native core.
