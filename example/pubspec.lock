@@ -176,11 +176,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.2.0"
-      resolved-ref: f094a1b7dea7732e4029da8b6cf0a647b07dcfc5
+      ref: "v0.2.1"
+      resolved-ref: "3a472a43e322df3af74a7abafc31c9179815f03d"
       url: "https://github.com/ezoic/open-video-flutter-sdk.git"
     source: git
-    version: "0.2.0"
+    version: "0.2.1"
   path:
     dependency: transitive
     description:
