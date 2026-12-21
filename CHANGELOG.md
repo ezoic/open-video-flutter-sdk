@@ -1,3 +1,7 @@
+## 0.2.1
+
+* Use Open Video 0.2.3 on Android, which reports ad progress and ad end to IMA so in-stream ads play and content resumes after them.
+
 ## 0.2.0
 
 * Use Open Video 0.2.0 and Ezoic Ads 1.26.0 on iOS and Android.

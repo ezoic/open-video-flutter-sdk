@@ -17,7 +17,7 @@ dependencies:
   open_video_flutter_sdk:
     git:
       url: https://github.com/ezoic/open-video-flutter-sdk.git
-      ref: v0.2.0
+      ref: v0.2.1
 ```
 
 If your app uses the Ezoic Ads Flutter API directly, declare the same exact Git
@@ -38,7 +38,7 @@ block. Flutter installs the plugin and its Ads dependency. If needed, set the
 pod targets' deployment target in `post_install` as in `example/ios/Podfile`.
 
 **Android:** Include `google()` and `mavenCentral()` in your Gradle repositories.
-Gradle resolves `com.ezoic.openvideo:openvideo:0.2.0` from Maven Central.
+Gradle resolves `com.ezoic.openvideo:openvideo:0.2.3` from Maven Central.
 
 Use Android Gradle plugin 8.13.2 (matching the core) in `settings.gradle.kts`.
 In the app's `build.gradle.kts`, set `minSdk = 24` or later and enable Java 17
