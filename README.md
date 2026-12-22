@@ -17,7 +17,7 @@ dependencies:
   open_video_flutter_sdk:
     git:
       url: https://github.com/ezoic/open-video-flutter-sdk.git
-      ref: v0.2.1
+      ref: v0.2.2
 ```
 
 If your app uses the Ezoic Ads Flutter API directly, declare the same exact Git

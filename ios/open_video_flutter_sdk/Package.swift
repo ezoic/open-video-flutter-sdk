@@ -9,7 +9,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        .package(url: "https://github.com/ezoic/open-video-swift-sdk.git", exact: "0.2.0")
+        .package(url: "https://github.com/ezoic/open-video-swift-sdk.git", exact: "0.2.1")
     ],
     targets: [
         .target(

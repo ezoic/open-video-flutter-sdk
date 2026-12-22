@@ -1,3 +1,7 @@
+## 0.2.2
+
+* Use Open Video 0.2.1 on iOS, which no longer skips to the next playlist video when an ad ends.
+
 ## 0.2.1
 
 * Use Open Video 0.2.3 on Android, which reports ad progress and ad end to IMA so in-stream ads play and content resumes after them.
